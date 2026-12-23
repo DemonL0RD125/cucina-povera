@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cucina Povera Admin</title>
+  <link rel="icon" type="image/jpeg" href="../cucina.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="../tailwind.css">
+</head>
+<body>
+  <section id="loadingScreen" class="min-h-screen flex items-center justify-center p-6">
+    <div class="w-[38px] h-[38px] rounded-full border-4 border-line border-t-primary animate-[spin_0.8s_linear_infinite]" role="status" aria-label="Loading"></div>
+  </section>
+
+  <section id="authScreen" class="min-h-screen flex items-center justify-center p-6" hidden>
+    <div class="w-full max-w-[400px] bg-white border border-line rounded-[20px] px-[30px] py-9 text-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <img class="block w-36 h-36 mx-auto shrink-0 rounded-full object-cover" src="cucina.jpg" alt="" width="144" height="144">
+      <h1 class="text-[1.7rem] mt-4 mb-1.5">Cucina Povera</h1>
+      <p class="text-[#62685f] mb-6">Admin dashboard for budget meals and crowdsourced market prices.</p>
+      <button id="googleSignIn" class="inline-flex w-full min-h-11 items-center justify-center gap-2.5 rounded-[10px] border border-line bg-white px-[18px] py-2.5 font-semibold transition hover:bg-page" type="button">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/>
+          <path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3.1-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/>
+          <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/>
+        </svg>
+        Continue with Google
+      </button>
+      <p id="authError" class="mt-4 text-[0.9rem] text-[#a53520]" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <section id="deniedScreen" class="min-h-screen flex items-center justify-center p-6" hidden>
+    <div class="w-full max-w-[400px] bg-white border border-line rounded-[20px] px-[30px] py-9 text-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div class="grid place-items-center w-14 h-14 mx-auto rounded-2xl bg-ink text-white font-bold text-[1.15rem] tracking-[0.5px]" aria-hidden="true">!</div>
+      <h1 class="text-[1.7rem] mt-4 mb-1.5">Access denied</h1>
+      <p id="deniedText" class="text-[#62685f] mb-6">This account does not have admin access.</p>
+      <button id="deniedSignOut" class="btn ghost" type="button">Sign out</button>
+    </div>
+  </section>
+
+  <div id="app" class="app" hidden>
+    <div id="overlay" class="overlay"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="logo">
+        <img class="brand-logo small" src="cucina.jpg" alt="" width="52" height="52">
+        <div>
+          <strong>Cucina Povera</strong>
+          <span>Admin</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Admin">
+        <button class="nav-item" data-page="foods" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.1 1.7 3.8 3.8 4v9h2.500v-9c2.100-.2 3.700-1.900 3.700-4V2h-2v7zm5-3v8h2.500v8H21V2c-2.800 0-5 2.200-5 4z"/></svg>
+          Foods catalog
+        </button>
+        <button class="nav-item active" data-page="overview" type="button">
+          <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          Overview
+        </button>
+        <button class="nav-item" data-page="markets" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v2H4zm16 10v-2l-1-5H5l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-7 4H7v-4h6v4z"/></svg>
+          Markets
+          <span id="pendingPill" class="pill">0</span>
+        </button>
+        <button class="nav-item" data-page="polls" type="button">
+          <svg viewBox="0 0 24 24"><path d="M18 3H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM9 7h8v2H9V7zm0 4h8v2H9v-2zm0 4h5v2H9v-2z"/></svg>
+          Poll reviews
+          <span id="pollPill" class="pill">0</span>
+        </button>
+        <button class="nav-item" data-page="summary" type="button">
+          <svg viewBox="0 0 24 24"><path d="m12 2 2.4 6.600L21 11l-6.600 2.400L12 20l-2.400-6.600L3 11l6.600-2.400L12 2z"/></svg>
+          AI weekly summary
+        </button>
+      </nav>
+      <div class="user-card">
+        <div id="userAvatar" class="avatar"></div>
+        <div class="user-info">
+          <strong id="userName">Admin</strong>
+          <span id="userEmail"></span>
+        </div>
+        <button id="signOutBtn" class="icon-btn" type="button" title="Sign out" aria-label="Sign out">
+          <svg viewBox="0 0 24 24"><path d="m17 7-1.400 1.400L18.200 11H8v2h10.200l-2.600 2.600L17 17l5-5-5-5zM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4V5z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menuBtn" class="icon-btn menu" type="button" aria-label="Open menu">
+          <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        </button>
+        <div>
+          <h2 id="pageTitle">Overview</h2>
+          <p id="pageSub">Market prices at a glance</p>
+        </div>
+        <button id="refreshBtn" class="btn ghost small" type="button">Refresh</button>
+      </header>
+
+      <div id="demoBanner" class="banner" hidden>Demo mode: showing sample data. Set BACKEND_URL in firebase-config.js to connect your MongoDB backend.</div>
+
+      <section id="page-overview" class="page active">
+        <div class="stats">
+          <article class="stat">
+            <span>Pending reports</span>
+            <strong id="statPending">0</strong>
+          </article>
+          <article class="stat">
+            <span>Items priced</span>
+            <strong id="statIngredients">0</strong>
+          </article>
+          <article class="stat">
+            <span>Markets</span>
+            <strong id="statMarkets">0</strong>
+          </article>
+          <article class="stat">
+            <span>Contributors</span>
+            <strong id="statContributors">0</strong>
+          </article>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <h3>Biggest price gaps</h3>
+            <p class="hint">Same item, cheapest vs priciest market</p>
+            <div id="moveList" class="moves"></div>
+          </article>
+          <article class="card">
+            <h3>Recent reports</h3>
+            <ul id="recentList" class="recent"></ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="page-markets" class="page">
+        <div id="marketTabs" class="tabs section-tabs" role="tablist" aria-label="Markets sections">
+          <button class="tab active" data-tab="prices" type="button" role="tab" aria-selected="true">Market prices</button>
+          <button class="tab" data-tab="reports" type="button" role="tab" aria-selected="false">Price reports</button>
+        </div>
+
+        <div id="panel-prices" role="tabpanel">
+          <article class="card">
+            <div class="market-bar">
+              <label class="grow">Search an item
+                <input id="itemSearch" type="search" placeholder="Search all markets, for example pork" autocomplete="off">
+              </label>
+              <label>Market<select id="marketSelect"></select></label>
+              <button id="addMarketToggle" class="btn ghost" type="button" aria-expanded="false" aria-controls="addMarketForm">Add market</button>
+            </div>
+            <form id="addMarketForm" class="add-market" hidden novalidate>
+              <label>New market name<input id="newMarket" type="text" maxlength="80" autocomplete="off" placeholder="For example Tabo-an Market"></label>
+              <button id="addMarketBtn" class="btn primary" type="submit">Create market</button>
+              <button id="cancelMarketBtn" class="btn ghost" type="button">Cancel</button>
+              <p class="hint">The new market starts with every item already listed, all with a blank price.</p>
+            </form>
+            <p id="marketNotice" class="banner" hidden></p>
+            <p id="marketCount" class="hint" role="status" aria-live="polite"></p>
+            <div id="marketTableWrap" class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th class="col-market">Market</th>
+                    <th>Price (PHP)</th>
+                    <th>Unit</th>
+                    <th>Updated</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="marketBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Add an item</h3>
+            <p class="hint">Adds to <strong id="addTarget"></strong>. It is also listed in every other market with a blank price, ready for you to set by hand.</p>
+            <form id="addItemForm" class="add-item" novalidate>
+              <label>Item<input id="newItem" type="text" maxlength="80"></label>
+              <label>Price (PHP)<input id="newPrice" type="number" min="0" step="0.01"></label>
+              <label>Unit
+                <select id="newUnit">
+                  <option value="kg">kg</option>
+                  <option value="L">L</option>
+                  <option value="piece">piece</option>
+                  <option value="bundle">bundle</option>
+                  <option value="can">can</option>
+                  <option value="pack">pack</option>
+                </select>
+              </label>
+              <button id="addItemBtn" class="btn primary" type="submit">Add item</button>
+            </form>
+          </article>
+        </div>
+
+        <div id="panel-reports" role="tabpanel" hidden>
+        <article class="card" id="marketInsights">
+          <div class="card-head">
+            <h3>Market price summary</h3>
+            <button id="refreshInsightsBtn" class="btn ghost small" type="button">Refresh summary</button>
+          </div>
+          <p class="hint">Compares the same items across your markets.</p>
+          <div id="insightsBody"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3>Review queue</h3>
+            <div id="filterTabs" class="tabs">
+              <button class="tab active" data-filter="pending" type="button">Pending</button>
+              <button class="tab" data-filter="approved" type="button">Approved</button>
+              <button class="tab" data-filter="rejected" type="button">Rejected</button>
+              <button class="tab" data-filter="all" type="button">All</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Report</th>
+                  <th>AI reading</th>
+                  <th>Confidence</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="reportsBody"></tbody>
+            </table>
+          </div>
+        </article>
+        </div>
+      </section>
+
+      <section id="page-polls" class="page">
+        <div id="pollGrid" class="recipes"></div>
+      </section>
+
+      <section id="page-summary" class="page">
+        <article class="card">
+          <div class="card-head">
+            <h3>AI weekly price summary</h3>
+            <button id="generateBtn" class="btn primary" type="button">Generate summary</button>
+          </div>
+          <p class="hint">AI writes a short digest from the current price changes. Review it before saving or sharing.</p>
+          <div id="summaryText" class="summary empty">No summary yet. Press Generate summary.</div>
+          <div class="parsed-actions">
+            <button id="saveSummaryBtn" class="btn primary" type="button" disabled>Save summary</button>
+            <button id="copySummaryBtn" class="btn ghost" type="button" disabled>Copy text</button>
+          </div>
+        </article>
+      </section>
+      <section id="page-foods" class="page">
+      <div class="workspace">
+        <form id="foodForm" class="card form-card" novalidate>
+          <div class="card-head">
+            <h3 id="formTitle">Add a food</h3>
+            <button id="resetBtn" class="btn ghost sm" type="button" hidden>Cancel edit</button>
+          </div>
+
+          <div id="aiBanner" class="ai-banner" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z" fill="currentColor"/></svg>
+            <span>Details were filled by AI. Review every value — especially allergens and costs — then confirm below before saving.</span>
+          </div>
+
+          <section class="form-section">
+            <div class="row-name-time">
+              <div class="field">
+                <div class="field-head">
+                  <label for="fName">Name</label>
+                  <button id="aiFillBtn" class="ai-action" type="button" title="Fill details with AI">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z" fill="currentColor"/></svg>
+                    <span>Fill with AI</span>
+                  </button>
+                </div>
+                <input id="fName" type="text" maxlength="80" placeholder="e.g. Tortang Talong" required>
+              </div>
+              <div class="field">
+                <label for="fTime">Cook time (min)</label>
+                <input id="fTime" type="number" min="1" max="600" step="1" value="20">
+              </div>
+            </div>
+            <div class="field mt-10">
+              <label for="fDesc">Short description</label>
+              <input id="fDesc" type="text" maxlength="300" placeholder="One-sentence description for the meal plan.">
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-head">
+              <h3 class="section-title">Meal types</h3>
+            </div>
+            <div id="fMealTypes" class="pill-group">
+              <label class="fpill"><input type="checkbox" value="breakfast"><span>Breakfast</span></label>
+              <label class="fpill"><input type="checkbox" value="lunch"><span>Lunch</span></label>
+              <label class="fpill"><input type="checkbox" value="dinner"><span>Dinner</span></label>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-head">
+              <h3 class="section-title">Photo</h3>
+              <button id="adjustPhotoBtn" class="btn ghost sm" type="button" hidden>Adjust crop</button>
+            </div>
+            <div class="photo-row">
+              <div id="photoBox" class="photo-preview"><span>No photo</span></div>
+              <div class="photo-controls">
+                <div class="photo-buttons">
+                  <label class="file-btn">
+                    <input id="fImage" type="file" accept="image/jpeg,image/png,image/webp">
+                    <span>Choose photo</span>
+                  </label>
+                </div>
+                <p class="hint">JPG, PNG or WebP. After choosing, drag to reposition and use the zoom slider to crop.</p>
+                <label class="check-line" id="removeImageWrap" hidden>
+                  <input id="fRemoveImage" type="checkbox"><span>Remove current photo</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-head">
+              <h3 class="section-title">Nutrition per serving</h3>
+            </div>
+            <div class="grid-4">
+              <div class="field"><label for="nCal">Calories (kcal)</label><input id="nCal" type="number" min="0" step="1" placeholder="0"></div>
+              <div class="field"><label for="nPro">Protein (g)</label><input id="nPro" type="number" min="0" step="1" placeholder="0"></div>
+              <div class="field"><label for="nCarb">Carbs (g)</label><input id="nCarb" type="number" min="0" step="1" placeholder="0"></div>
+              <div class="field"><label for="nFat">Fat (g)</label><input id="nFat" type="number" min="0" step="1" placeholder="0"></div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-head">
+              <h3 class="section-title">Contains (allergens)</h3>
+            </div>
+            <div id="fAllergens" class="pill-group allergen-group">
+              <label class="fpill allergen"><input type="checkbox" value="peanut"><span>Peanuts</span></label>
+              <label class="fpill allergen"><input type="checkbox" value="treenut"><span>Tree nuts</span></label>
+              <label class="fpill allergen"><input type="checkbox" value="shellfish"><span>Shellfish</span></label>
+              <label class="fpill allergen"><input type="checkbox" value="fish"><span>Fish</span></label>
+              <label class="fpill allergen"><input type="checkbox" value="egg"><span>Eggs</span></label>
+              <label class="fpill allergen"><input type="checkbox" value="dairy"><span>Milk or dairy</span></label>
+              <label class="fpill allergen"><input type="checkbox" value="soy"><span>Soy</span></label>
+              <label class="fpill allergen"><input type="checkbox" value="wheat"><span>Wheat or gluten</span></label>
+            </div>
+            <p class="hint mt-8">Foods with a ticked allergen are never offered to users who have that allergy.</p>
+          </section>
+
+          <section class="form-section">
+            <div class="section-head">
+              <h3 class="section-title">Ingredients for one person</h3>
+            </div>
+            <div class="ing-head" aria-hidden="true">
+              <span>Ingredient</span>
+              <span>Qty</span>
+              <span>Unit</span>
+              <span>Cost</span>
+              <span></span>
+            </div>
+            <div id="ingRows" class="ing-rows"></div>
+            <div class="ing-foot">
+              <button id="addIngBtn" class="btn ghost sm" type="button">+ Add ingredient</button>
+              <span class="cost-total">Total per person: <strong id="costTotal">₱0.00</strong></span>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-head">
+              <h3 class="section-title">How to cook</h3>
+              <span class="hint">One step per line</span>
+            </div>
+            <textarea id="fSteps" rows="4" placeholder="Grill the eggplant and peel it.&#10;Dip it in beaten egg.&#10;Fry until golden."></textarea>
+          </section>
+
+          <div class="form-footer">
+            <label class="toggle">
+              <input id="fActive" type="checkbox" checked>
+              <span class="toggle-track"></span>
+              <span class="toggle-label">Visible to users</span>
+            </label>
+
+            <div class="footer-right">
+              <span id="formMsg" class="form-msg" role="status"></span>
+              <label id="aiReviewWrap" class="review-check" hidden>
+                <input id="aiReviewCheck" type="checkbox">
+                <span>I've reviewed the AI-filled values</span>
+              </label>
+              <button id="saveBtn" class="btn primary" type="submit">Save food</button>
+            </div>
+          </div>
+        </form>
+
+        <aside id="catalog" class="catalog-panel">
+          <div class="card list-card">
+            <div class="catalog-head">
+              <div class="catalog-title">
+                <h3>All foods</h3>
+                <span id="foodCount" class="count-badge"></span>
+              </div>
+              <input id="foodSearch" class="search-input" type="search" placeholder="Search catalog…" aria-label="Search foods">
+            </div>
+            <div id="foodList" class="food-list"></div>
+          </div>
+        </aside>
+      </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="cropModal" class="crop-modal" hidden>
+    <div class="crop-modal-card" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+      <div class="crop-modal-head">
+        <h3 id="cropTitle">Adjust photo</h3>
+        <button id="cropCloseBtn" class="icon-btn" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="crop-stage">
+        <canvas id="cropCanvas" width="640" height="480"></canvas>
+      </div>
+      <div class="crop-controls">
+        <label class="crop-zoom">
+          <span>Zoom</span>
+          <input id="cropZoom" type="range" min="1" max="3" step="0.01" value="1">
+        </label>
+        <div class="crop-actions">
+          <button id="cropResetBtn" class="btn ghost sm" type="button">Reset</button>
+          <button id="cropCancelBtn" class="btn ghost sm" type="button">Cancel</button>
+          <button id="cropApplyBtn" class="btn primary" type="button">Use this photo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

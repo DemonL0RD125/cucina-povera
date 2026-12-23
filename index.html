@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#d9efcf">
+  <title>Cucina Povera: Log in</title>
+  <link rel="icon" type="image/jpeg" href="cucina.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tailwind.css">
+</head>
+<body class="m-0 font-[Inter,system-ui,sans-serif] text-ink bg-white leading-normal">
+  <main class="min-h-dvh grid grid-rows-[240px_1fr] min-[900px]:grid-rows-none min-[900px]:grid-cols-[1.15fr_1fr]">
+    <aside class="box-border relative flex items-end p-3 bg-[#173a2c] bg-[url(market.jpg)] bg-cover bg-center bg-no-repeat min-[900px]:sticky min-[900px]:top-0 min-[900px]:h-dvh min-[900px]:p-6">
+        <div class="box-border absolute top-3 left-3 min-[900px]:top-6 min-[900px]:left-6 flex items-center gap-2.5 py-1.5 pl-1.5 pr-4 rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,.18)]">
+          <img class="rounded-full object-cover" src="cucina.jpg" alt="" width="56" height="56">
+          <strong>Cucina Povera</strong>
+        </div>
+      <div class="box-border max-w-[360px] px-3.5 py-2.5 min-[900px]:px-4 min-[900px]:py-3 rounded-xl bg-[rgba(16,40,30,.92)] text-white">
+        <p class="m-0 text-[1.125rem] min-[900px]:text-[1.75rem] font-bold leading-[1.1] tracking-[-.03em]">Eat well. Spend less.</p>
+        <p class="hidden min-[900px]:block m-0 mt-1 text-[.875rem]">Budget meal plans with real market prices.</p>
+      </div>
+    </aside>
+
+    <div class="box-border flex items-center justify-center px-4 py-6">
+      <div id="loading" class="box-border w-[38px] h-[38px] rounded-full border-4 border-solid border-line border-t-primary animate-spin motion-reduce:[animation-duration:2.4s]" role="status" aria-label="Loading"></div>
+
+      <section id="card" class="box-border w-full max-w-[420px] px-5 py-7 min-[420px]:p-8 border border-solid border-line rounded-[20px] shadow-[0_8px_28px_rgba(23,58,44,.10)]" hidden>
+        <h1 id="title" class="m-0 text-center text-[2.25rem] leading-[1.1] tracking-[-.035em]">Welcome</h1>
+        <p id="subtitle" class="m-0 mt-2 mb-6 text-center text-[#5b625a]">Log in to plan your meals.</p>
+
+        <form id="form" class="m-0" novalidate>
+          <div id="nameField" class="mb-4" hidden>
+            <label class="block mb-1.5 text-[.875rem] font-semibold" for="username">Username</label>
+            <input class="box-border w-full h-13 m-0 px-4 py-0 [font:inherit] text-inherit border border-solid border-[#7d8f7a] rounded-xl bg-[#f3f6f1] focus:bg-white focus:border-primary aria-invalid:border-[#a53520] transition-colors motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-primary focus-visible:outline-offset-2" id="username" type="text" autocomplete="nickname" maxlength="40">
+          </div>
+          <div class="mb-4">
+            <label class="block mb-1.5 text-[.875rem] font-semibold" for="email">Email</label>
+            <input class="box-border w-full h-13 m-0 px-4 py-0 [font:inherit] text-inherit border border-solid border-[#7d8f7a] rounded-xl bg-[#f3f6f1] focus:bg-white focus:border-primary aria-invalid:border-[#a53520] transition-colors motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-primary focus-visible:outline-offset-2" id="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false">
+          </div>
+          <div class="mb-4">
+            <label class="block mb-1.5 text-[.875rem] font-semibold" for="password">Password</label>
+            <div class="relative">
+              <input class="box-border w-full h-13 m-0 pl-4 pr-19 py-0 [font:inherit] text-inherit border border-solid border-[#7d8f7a] rounded-xl bg-[#f3f6f1] focus:bg-white focus:border-primary aria-invalid:border-[#a53520] transition-colors motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-primary focus-visible:outline-offset-2" id="password" type="password" autocomplete="current-password">
+              <button id="togglePassword" class="box-border min-w-11 min-h-11 px-2 py-0 border-0 bg-transparent cursor-pointer [font:inherit] text-[.875rem]! font-semibold! text-[#1f5c38] hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-primary focus-visible:outline-offset-2 absolute top-1 right-1.5" type="button" aria-controls="password" aria-pressed="false" aria-label="Show password">Show</button>
+            </div>
+          </div>
+          <div id="confirmField" class="mb-4" hidden>
+            <label class="block mb-1.5 text-[.875rem] font-semibold" for="confirm">Confirm password</label>
+            <input class="box-border w-full h-13 m-0 px-4 py-0 [font:inherit] text-inherit border border-solid border-[#7d8f7a] rounded-xl bg-[#f3f6f1] focus:bg-white focus:border-primary aria-invalid:border-[#a53520] transition-colors motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-primary focus-visible:outline-offset-2" id="confirm" type="password" autocomplete="new-password">
+          </div>
+          <div class="flex justify-end -mt-4 -mr-2">
+            <button id="forgot" class="box-border min-w-11 min-h-11 px-2 py-0 border-0 bg-transparent cursor-pointer [font:inherit] text-[.875rem]! font-semibold! text-[#1f5c38] hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-primary focus-visible:outline-offset-2" type="button">Forgot password?</button>
+          </div>
+          <p id="message" class="m-0 mt-1 mb-2 text-[.875rem]" role="alert" hidden></p>
+          <button id="submit" class="box-border w-full min-h-13 px-1.5 py-px flex items-center justify-center gap-2.5 rounded-xl [font:inherit] font-semibold! cursor-pointer transition-colors motion-reduce:transition-none disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-primary focus-visible:outline-offset-2 mt-2 border-0 bg-[#173a2c] text-white enabled:hover:bg-primary" type="submit">Log in</button>
+        </form>
+
+        <p class="my-3 mx-0 text-center text-[.875rem] text-[#5b625a]">
+          <span id="switchText">No account?</span>
+          <button id="switchMode" class="box-border min-w-11 min-h-11 px-2 py-0 border-0 bg-transparent cursor-pointer [font:inherit] text-[.875rem]! font-semibold! text-[#1f5c38] hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-primary focus-visible:outline-offset-2" type="button">Sign up</button>
+        </p>
+        <div class="flex items-center gap-3 mb-4 text-[.875rem] text-[#5b625a] before:content-[''] before:flex-1 before:h-px before:bg-line after:content-[''] after:flex-1 after:h-px after:bg-line" aria-hidden="true">or</div>
+        <button id="google" class="box-border w-full min-h-13 px-1.5 py-px flex items-center justify-center gap-2.5 rounded-xl [font:inherit] font-semibold! cursor-pointer transition-colors motion-reduce:transition-none disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-primary focus-visible:outline-offset-2 border border-solid border-[#7d8f7a] bg-white text-inherit enabled:hover:bg-[#f3f6f1]" type="button">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/>
+          <path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3.1-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/>
+          <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/>
+        </svg>
+          Continue with Google
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="index.js"></script>
+</body>
+</html>

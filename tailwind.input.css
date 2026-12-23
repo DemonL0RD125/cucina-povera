@@ -1,0 +1,13 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css";
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+  --color-primary: #2f7d4f;
+  --color-sidebar: #d9efcf;
+  --color-sidebar-text: #173a2c;
+  --color-page: #f1f8ee;
+  --color-line: #d8e8d1;
+  --color-ink: #1c241f;
+}
