@@ -616,7 +616,7 @@ function renderSummary() {
   }
 }
 
-function findSwap(meals, input, candidates) {
+function findSwap(meals, input, candidates, cap = Infinity) {
   const uses = new Map();
   meals.forEach((meal) => uses.set(meal.foodId, (uses.get(meal.foodId) || 0) + 1));
   let best = null;
@@ -627,9 +627,10 @@ function findSwap(meals, input, candidates) {
       const saving = current.cost - meal.cost;
       if (saving <= 0.005) return;
       const count = uses.get(food.id) || 0;
-      if (!best || count < best.count || (count === best.count && saving > best.saving)) {
-        best = { index, meal, count, saving };
-      }
+      if (count >= cap) return;
+      const sameDay = Number(meals.some((other, at) => at !== index && other.day === current.day && other.foodId === food.id));
+      const order = best ? sameDay - best.sameDay || count - best.count || best.saving - saving : -1;
+      if (order < 0) best = { index, meal, sameDay, count, saving };
     });
   });
   return best;
@@ -641,10 +642,11 @@ function lowerCost() {
   const meals = [...state.plan.meals];
   const limit = (input.budget / input.totalDays) * state.plan.cycleDays;
   const cost = () => meals.reduce((sum, meal) => sum + meal.cost, 0);
-  let swap = findSwap(meals, input, candidates);
-  while (swap && cost() > limit) {
-    meals[swap.index] = swap.meal;
-    swap = findSwap(meals, input, candidates);
+  let cap = 1;
+  while (cost() > limit && cap <= meals.length) {
+    const swap = findSwap(meals, input, candidates, cap);
+    if (swap) meals[swap.index] = swap.meal;
+    else cap += 1;
   }
   state.plan = buildPlan(
     {
