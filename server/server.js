@@ -25,7 +25,7 @@ async function start() {
   try {
     cols = await connect(uri, process.env.MONGODB_DB || "cucina_povera");
   } catch (error) {
-    console.error(`Cannot reach MongoDB at ${uri}. Is it running?`);
+    console.error("Cannot reach MongoDB. Check MONGODB_URI and Atlas network access.");
     console.error(error.message);
     process.exit(1);
   }
