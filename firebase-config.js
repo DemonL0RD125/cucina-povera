@@ -31,7 +31,7 @@ const RECAPTCHA_SITE_KEY = "";
 
 const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
 // Set PROD_BACKEND_URL to your deployed server before hosting.
-const PROD_BACKEND_URL = "";
+const PROD_BACKEND_URL = "https://cucina-povera.onrender.com";
 const BACKEND_URL = isLocal ? "http://localhost:3000" : PROD_BACKEND_URL;
 
 const app = initializeApp(firebaseConfig);
