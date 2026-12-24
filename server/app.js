@@ -14,6 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export function createApp({ origins, staticDir, authMiddleware = requireAuth } = {}) {
   const app = express();
   app.disable("x-powered-by");
+  app.set("trust proxy", 1);
   app.use(
     helmet({
       contentSecurityPolicy: false,
@@ -33,7 +34,6 @@ export function createApp({ origins, staticDir, authMiddleware = requireAuth } =
   app.use("/api", rateLimit({ windowMs: 15 * 60 * 1000, limit: 600, standardHeaders: true, legacyHeaders: false }));
 
   app.get("/api/health", (req, res) => res.json({ ok: true }));
-  // Images are loaded by <img> tags, which cannot send an Authorization header, so this one route is open.
   app.get("/api/foods/:id/image", serveFoodImage);
   app.use("/api/admin", authMiddleware, requireAdmin, adminRoutes);
   app.use("/api", authMiddleware, publicRoutes);
