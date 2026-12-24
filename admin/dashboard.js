@@ -1,7 +1,5 @@
 import {
   auth,
-  googleProvider,
-  signInWithPopup,
   signOut,
   onAuthStateChanged,
   getModel,
@@ -243,7 +241,6 @@ function toast(message, type = "") {
 
 function showScreen(name) {
   $("#loadingScreen").hidden = name !== "loading";
-  $("#authScreen").hidden = name !== "auth";
   $("#deniedScreen").hidden = name !== "denied";
   $("#app").hidden = name !== "app";
 }
@@ -280,7 +277,6 @@ function renderOverview() {
   pill.textContent = pending;
   pill.dataset.zero = pending === 0 ? "true" : "false";
 
-  // Gaps come from the items admins set in Markets: the same item and unit, cheapest vs dearest market.
   const gaps = marketStats().gaps.slice(0, 6);
   $("#moveList").innerHTML = gaps.length
     ? gaps
@@ -872,21 +868,6 @@ async function handleCopySummary() {
     toast("Copied to clipboard");
   } catch (error) {
     toast("Could not copy. Select the text and copy it manually.", "error");
-  }
-}
-
-async function handleGoogleSignIn() {
-  const error = $("#authError");
-  error.hidden = true;
-  try {
-    await signInWithPopup(auth, googleProvider);
-  } catch (err) {
-    if (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request") return;
-    error.textContent =
-      err.code === "auth/unauthorized-domain"
-        ? "This domain is not authorized. Add it under Authentication > Settings > Authorized domains in Firebase."
-        : "Sign-in failed. Please try again.";
-    error.hidden = false;
   }
 }
 
@@ -1584,7 +1565,6 @@ async function load() {
 return { load, reset: resetForm };
 })();
 
-$("#googleSignIn").addEventListener("click", handleGoogleSignIn);
 $("#signOutBtn").addEventListener("click", () => signOut(auth));
 $("#deniedSignOut").addEventListener("click", () => signOut(auth));
 $("#menuBtn").addEventListener("click", openMenu);
@@ -1658,8 +1638,8 @@ $("#saveSummaryBtn").addEventListener("click", handleSaveSummary);
 $("#copySummaryBtn").addEventListener("click", handleCopySummary);
 
 onAuthStateChanged(auth, async (user) => {
-  if (!user) {
-    showScreen("auth");
+  if (!user || !user.emailVerified) {
+    location.replace("../index.html");
     return;
   }
   showScreen("loading");
@@ -1678,7 +1658,7 @@ onAuthStateChanged(auth, async (user) => {
     setPage(state.page);
     await refresh();
   } catch (error) {
-    showScreen("auth");
-    toast("Could not verify your account", "error");
+    $("#deniedText").textContent = "Could not verify your account. Sign out and try again.";
+    showScreen("denied");
   }
 });

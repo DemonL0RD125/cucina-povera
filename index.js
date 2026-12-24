@@ -76,10 +76,8 @@ function setMode(signup) {
   $("#confirm").value = "";
 }
 
-const needsVerification = (user) =>
-  !user.emailVerified && user.providerData.some((provider) => provider.providerId === "password");
+const needsVerification = (user) => !user.emailVerified;
 
-// Sends a signed-in person to the user app, or stops them if the email is not verified.
 async function enter(user) {
   if (needsVerification(user)) {
     await signOut(auth);
@@ -168,7 +166,6 @@ $("#togglePassword").addEventListener("click", () => {
   button.setAttribute("aria-pressed", String(show));
 });
 
-// Only the first auth state matters here. Later changes come from the handlers above.
 const stop = onAuthStateChanged(auth, (user) => {
   queueMicrotask(() => stop());
   if (!user) return showForm();

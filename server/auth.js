@@ -24,6 +24,7 @@ export async function requireAuth(req, res, next) {
   if (!match) return res.status(401).json({ error: "Missing token" });
   try {
     const decoded = await getAuth().verifyIdToken(match[1]);
+    if (decoded.email_verified !== true) return res.status(403).json({ error: "Verify your email first" });
     req.user = {
       uid: decoded.uid,
       email: decoded.email || "",

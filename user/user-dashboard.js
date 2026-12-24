@@ -1,7 +1,5 @@
 import {
   auth,
-  googleProvider,
-  signInWithPopup,
   signOut,
   onAuthStateChanged,
   getModel,
@@ -126,7 +124,6 @@ const demoMarkets = [
   ] }
 ];
 
-// Markets always offered when reporting. Edit this list to match your area.
 const MARKET_NAMES = ["Himamaylan New Market", "Carbon Market"];
 
 function marketValue() {
@@ -307,7 +304,6 @@ function toast(message, type = "") {
 
 function showScreen(name) {
   $("#loadingScreen").hidden = name !== "loading";
-  $("#authScreen").hidden = name !== "auth";
   $("#app").hidden = name !== "app";
 }
 
@@ -445,7 +441,6 @@ function formatAmount(qty, unit) {
 
 const imageSrc = (path) => (path ? `${BACKEND_URL || ""}${path}` : "");
 
-// Turns one catalog food into a plan meal for this many people.
 function mealFromFood(food, input, day, slot) {
   const ingredients = food.ingredients.map((item) => ({
     name: item.name,
@@ -470,7 +465,6 @@ function mealFromFood(food, input, day, slot) {
   return meal;
 }
 
-// Foods the person can safely be offered: tagged allergens and typed-in allergy words are removed.
 function eligibleFoods(input) {
   return state.foods.filter((food) => {
     if (food.allergens.some((key) => input.allergyKeys.includes(key))) return false;
@@ -492,7 +486,6 @@ function buildPlan(raw, input, candidates) {
     if (day >= 1 && day <= cycleDays && slot && food && !picks.has(`${day}|${slot}`)) picks.set(`${day}|${slot}`, food);
   });
 
-  // The AI may skip or invent a slot. Fill each gap with the cheapest fitting food so the plan is always complete.
   const used = new Set([...picks.values()].map((food) => food.id));
   for (let day = 1; day <= cycleDays; day += 1) {
     slots.forEach((slot) => {
@@ -1345,21 +1338,6 @@ async function loadReports() {
     : `<li class="empty-note">You have not sent any reports yet.</li>`;
 }
 
-async function handleGoogleSignIn() {
-  const error = $("#authError");
-  error.hidden = true;
-  try {
-    await signInWithPopup(auth, googleProvider);
-  } catch (err) {
-    if (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request") return;
-    error.textContent =
-      err.code === "auth/unauthorized-domain"
-        ? "This domain is not authorized. Add it under Authentication > Settings > Authorized domains in Firebase."
-        : "Sign-in failed. Please try again.";
-    error.hidden = false;
-  }
-}
-
 document.addEventListener(
   "error",
   (event) => {
@@ -1367,7 +1345,6 @@ document.addEventListener(
   },
   true
 );
-$("#googleSignIn").addEventListener("click", handleGoogleSignIn);
 $("#signOutBtn").addEventListener("click", () => signOut(auth));
 $$(".nav-btn").forEach((item) => item.addEventListener("click", () => setPage(item.dataset.page)));
 $("#planFormView").addEventListener("input", syncForm);
@@ -1454,10 +1431,10 @@ $("#cancelParsedBtn").addEventListener("click", () => {
 });
 
 onAuthStateChanged(auth, async (user) => {
-  if (!user) {
+  if (!user || !user.emailVerified) {
     state.user = null;
     state.plan = null;
-    showScreen("auth");
+    location.replace("../index.html");
     return;
   }
   state.user = user;
@@ -1489,7 +1466,8 @@ onAuthStateChanged(auth, async (user) => {
     history.replaceState({ view: "form" }, "");
     await Promise.all([loadSaved(), loadReports(), loadMarkets()]);
   } catch (error) {
-    showScreen("auth");
+    renderUser(user);
+    showScreen("app");
     toast("Could not load prices", "error");
   }
 });
