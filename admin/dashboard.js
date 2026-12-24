@@ -1250,7 +1250,7 @@ function resetForm() {
   $("#fActive").checked = true;
   $("#fRemoveImage").checked = false;
   $("#ingRows").replaceChildren(ingredientRow(), ingredientRow());
-  $("#formTitle").textContent = "Add a food";
+  $("#formTitle").textContent = "Add food";
   $("#resetBtn").hidden = true;
   $("#formMsg").textContent = "";
   clearAIFilledState();
